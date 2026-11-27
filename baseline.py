@@ -71,6 +71,10 @@ def generate_combinations(O, C, S, R):
 
     print("\nPossible combinations of sprinklers:")
 
+    # keep track of the best combination
+    best_combination = None
+    min_cacti = float('inf')
+
     # Loop through all possible combination sizes
     for size in range(len(S) + 1):
 
@@ -83,6 +87,11 @@ def generate_combinations(O, C, S, R):
             # count cacti if the combinaation is valid
             if valid:
                 cacti_count = count_cacti(selected, C, S, R)
+
+                # update the best combination if fewer cacti are watered
+                if cacti_count < min_cacti:
+                    min_cacti = cacti_count
+                    best_combination = selected
 
             # Get the positions of selected sprinklers
             positions = []
@@ -101,6 +110,23 @@ def generate_combinations(O, C, S, R):
                 print(f"- Valid | Cacti watered:", cacti_count)
             else:
                 print("- Invalid")
+
+    # display the best combination (ie. fewest cacti watered, but ALL oranges watered)
+    if best_combination is not None:
+
+        best_positions = []
+
+        for i in best_combination:
+            best_positions.append(S[i])
+
+        if best_positions:
+            print("Sprinklers:", *best_positions)
+
+        else:
+            print("Sprinklers: None")
+
+        print("Minimimum cacti watered:", min_cacti)
+
 
 def check_oranges(selected, O, S, R):
     """
