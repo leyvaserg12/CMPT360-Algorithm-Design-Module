@@ -1,0 +1,46 @@
+Name: Serg Leyva
+NSID: djk832
+Student Number: 11317827
+Course: CMPT 360 - Design Algorithm Module
+
+1. Sprinkler Selection Problem Overview
+
+The goal of the Cover problem is to select a subset of sprinklers that waters every
+orange tree while minimizing the number of cacti that receives waters
+
+Each sprinkler has a position and watering radius, which determines the interval 
+it covers. 
+
+For our baseline algorithm, we will use brute force (exhaustive search), to examine
+every possible combinaation of sprinklers and find the optimal solution.
+
+2. Input and Output
+
+The algorithm receives 4 arrays:
+
+    O - position of orange trees
+    S - position of cacti
+    S - position of sprinkler
+    R - watering radius of each sprinkler
+
+Sprinkler i covers the interval:
+
+    [ S[i] - R[i], S[i] + R[i] ] 
+
+Output: The selected sprinklers and the minimum number of cacti watered. IF no combinaation
+        covers all orange trees the algorithm reports that no valid solution exists
+
+3. Algoithm Design:
+
+Our baseline uses exhaustive search (ie. brute force) to find the best combination sprinklers. 
+
+The algorithm works as follows:
+
+1. Generate every possible subset of sprinklers.
+2. For each subset, check whether orange trees receive water.
+3. If the subset is valid, count how many distinct cacti receive water. 
+4. Compare the cactus count with the bets solution found so far.
+5. Save the subset if it waters fewer cacti
+6. After checking all subsets, return the best solution.
+
+We will use python's itertool.combinations() to generate the different sprinkler subsets.
