@@ -12,6 +12,34 @@ NSID: djk832
 Student Number: 11317827
 """
 
+from itertools import combinations
+
+def generate_combinations(S):
+    """
+    Generate all possible combination of sprinklers.
+
+    
+    Parameters:
+        S : list of positions of sprinklers
+
+    Returns: None. Prints every possible combination of sprinklers.
+    """
+
+    print("\nPossible combinations of sprinklers:")
+
+    # loop through all sprinklers to get all possible combination
+    for size in range(len(S) + 1):
+
+        # generate all combinations of the current size
+        for selected in combinations(S, size):
+            if selected:
+                print("Sprinkers:", *selected)
+
+            else:
+                print("Sprinkers: None")
+
+
+
 def check_coverage(O, C, S, R):
     """
     Check which orage trees and cacti are watered by each sprinkler.
@@ -79,3 +107,5 @@ for i in range(len(S)):
 
 # check which orange trees and cacti each sprinkler waters => call check_coverage()
 check_coverage(O, C, S, R)
+
+generate_combinations(S)
