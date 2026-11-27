@@ -1,0 +1,192 @@
+
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{The Cover Problem: Algorithm Design and Analysis}
+\author{Serg Xavier Leyva}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Baseline Implementation}
+
+\subsection{Problem Overview}
+
+The Cover problem involves orange trees, cacti, and sprinklers
+placed along a horizontal line. Each sprinkler has a position
+and a watering radius that determines the area it can cover.
+
+The objective is to select a combination of sprinklers that
+waters every orange tree while minimizing the number of cacti
+that receive water. A combination is considered valid only
+if all orange trees are covered by at least one sprinkler.
+
+An important detail is that the goal is not to minimize the
+number of sprinklers used, but rather the number of distinct
+cacti watered. If multiple sprinklers water the same cactus,
+it is only counted once.
+
+\subsection{Algorithm Overview}
+
+Our baseline uses a brute-force exhaustive search to find an optimal
+subset of sprinklers. The algorithm generates every possible subset
+and checks whether the selected sprinklers cover all orange trees.
+For each valid subset, it counts the number of distinct cacti
+watered and keeps the subset with the smallest count.
+
+This approach guarantees an optimal solution because every possible
+subset is considered. However, its running time grows exponentially
+with the number of sprinklers, making it most suitable for small
+input instances.
+
+\subsection{Algorithm Implementation}
+
+The implementation uses four input arrays: $O$ contains orange tree
+positions, $C$ contains cactus positions, $S$ contains sprinkler
+positions, and $R$ contains their corresponding watering radii.
+
+Each sprinkler $i$ covers the interval
+$[S[i]-R[i], S[i]+R[i]]$.
+
+For example, a sprinkler at position 3 with a radius of 2
+covers the interval $[1,5]$. This means that any orange tree
+or cactus located between positions 1 and 5, including the
+endpoints, will receive water from that sprinkler.
+
+The algorithm is implemented using three main functions:
+
+\begin{enumerate}
+    \item \texttt{check\_oranges()}: Checks whether every orange tree
+    is covered by at least one selected sprinkler. It returns
+    \texttt{False} immediately if an uncovered orange tree is found.
+
+    \item \texttt{count\_cacti()}: Counts the cacti covered by at
+    least one selected sprinkler. Each cactus is counted only once,
+    even when multiple sprinklers cover it.
+
+    \item \texttt{best\_solution()}: Generates every possible subset
+    of sprinkler indices using Python's
+    \texttt{itertools.combinations}. It checks each subset for
+    validity and updates the best solution whenever a valid subset
+    waters fewer cacti than the current minimum.
+\end{enumerate}
+
+The brute-force search begins by considering combinations with
+zero sprinklers selected, followed by combinations with one
+sprinkler, two sprinklers, and so on until all sprinklers are
+selected. For $s$ sprinklers, this produces $2^s$ possible
+combinations.
+
+Each combination is checked using \texttt{check\_oranges()}.
+If at least one orange tree is not watered, the combination
+is rejected. Otherwise, the number of watered cacti is
+calculated using \texttt{count\_cacti()}.
+
+The algorithm keeps track of the smallest cactus count found
+so far and the corresponding sprinkler combination.
+
+After examining all subsets, the algorithm outputs the selected
+sprinkler positions and the minimum number of cacti watered.
+
+\subsection{Worked Example}
+
+Consider the following input:
+
+\[
+\begin{aligned}
+O &= [2,6,11],\\
+C &= [1,4,8,14],\\
+S &= [3,7,12],\\
+R &= [2,2,1].
+\end{aligned}
+\]
+
+There are three sprinklers, resulting in $2^3=8$ possible
+combinations.
+
+The first sprinkler is positioned at 3 with a radius of 2,
+covering the interval $[1,5]$. It waters the orange tree
+at position 2 and the cacti at positions 1 and 4.
+
+The second sprinkler is positioned at 7 with a radius of 2,
+covering $[5,9]$. It waters the orange tree at position 6
+and the cactus at position 8.
+
+The third sprinkler is positioned at 12 with a radius of 1,
+covering $[11,13]$. It waters the orange tree at position 11
+without watering any cacti.
+
+For this example, selecting all three sprinklers is the only
+valid combination because each sprinkler is needed to cover
+one of the orange trees.
+
+The algorithm therefore returns the sprinklers at positions
+3, 7, and 12, with a minimum of three cacti watered.
+The cactus at position 14 remains dry.
+
+\subsection{Correctness Proof}
+
+We prove that the algorithm returns a sprinkler subset that covers
+all orange trees while minimizing the number of cacti watered.
+
+First, the algorithm generates all $2^s$ possible subsets of the
+$s$ sprinklers, including the empty subset and the full set.
+
+For each subset, \texttt{check\_oranges()} examines every orange
+tree and verifies whether at least one selected sprinkler covers it.
+Therefore, only subsets that cover all orange trees are considered
+valid.
+
+For each valid subset, \texttt{count\_cacti()} examines every
+cactus and counts it if at least one selected sprinkler covers it.
+Since each cactus is examined once, the count is accurate even
+when watering intervals overlap.
+
+The algorithm maintains the smallest cactus count found among
+all valid subsets examined so far. Whenever a valid subset has
+a smaller count, the best solution is updated.
+
+Since every possible subset is examined, the optimal subset must
+be considered. No valid subset with a smaller cactus count can
+remain unexplored.
+
+Therefore, the algorithm returns an optimal solution.
+
+\subsection{Time and Space Complexity}
+
+Let $s$ be the number of sprinklers, $o$ the number of orange
+trees, and $c$ the number of cacti.
+
+There are $2^s$ possible subsets of sprinklers.
+
+For each subset, checking whether all orange trees are covered
+requires at most $O(os)$ time, since each orange tree may need
+to be checked against every selected sprinkler.
+
+For a valid subset, counting the watered cacti requires at most
+$O(cs)$ time.
+
+Therefore, the overall worst-case time complexity is
+
+\[
+    O(2^s \cdot s(o+c)).
+\]
+
+The algorithm stores the current sprinkler combination and the
+best combination found, each containing at most $s$ indices.
+Excluding the input arrays, its auxiliary space complexity is
+
+\[
+    O(s).
+\]
+
+The main limitation is the exponential number of subsets. As
+the number of sprinklers increases, the algorithm becomes
+impractical for large instances.
+
+\end{document}
