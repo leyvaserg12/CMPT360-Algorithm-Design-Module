@@ -55,9 +55,11 @@ def check_coverage(O, C, S, R):
         else:
             print("Cacti watered: None")
 
-def generate_combinations(O, C, S, R):
+
+def best_cover(O, C, S, R):
     """
-    Generate all sprinkler combinations and check their validity.
+    Find the sprinkler combination that waters all orange trees
+    while watering the fewest cacti.
 
     Parameters:
         O: List of orange tree positions.
@@ -66,12 +68,9 @@ def generate_combinations(O, C, S, R):
         R: List of sprinkler radii.
 
     Return:
-        None. Prints each combination and whether it is valid.
+        None. Prints the best sprinkler combination and cactus count.
     """
 
-    print("\nPossible combinations of sprinklers:")
-
-    # keep track of the best combination
     best_combination = None
     min_cacti = float('inf')
 
@@ -84,36 +83,19 @@ def generate_combinations(O, C, S, R):
             # Check if all orange trees are watered
             valid = check_oranges(selected, O, S, R)
 
-            # count cacti if the combinaation is valid
+            # Count cacti only if the combination is valid
             if valid:
                 cacti_count = count_cacti(selected, C, S, R)
 
-                # update the best combination if fewer cacti are watered
+                # Update the best combination if fewer cacti are watered
                 if cacti_count < min_cacti:
                     min_cacti = cacti_count
                     best_combination = selected
 
-            # Get the positions of selected sprinklers
-            positions = []
+    # Display only the best combination
+    print("\nBest sprinkler combination:")
 
-            for i in selected:
-                positions.append(S[i])
-
-            # Display the combination and its validity
-            if positions:
-                print("Sprinklers:", *positions, end=" ")
-            else:
-                print("Sprinklers: None", end=" ")
-
-            # check if valid or not => if valid display the cactus water count
-            if valid:
-                print(f"- Valid | Cacti watered:", cacti_count)
-            else:
-                print("- Invalid")
-
-    # display the best combination (ie. fewest cacti watered, but ALL oranges watered)
     if best_combination is not None:
-
         best_positions = []
 
         for i in best_combination:
@@ -121,11 +103,13 @@ def generate_combinations(O, C, S, R):
 
         if best_positions:
             print("Sprinklers:", *best_positions)
-
         else:
             print("Sprinklers: None")
 
-        print("Minimimum cacti watered:", min_cacti)
+        print("Minimum cacti watered:", min_cacti)
+
+    else:
+        print("No valid combination found.")
 
 
 def check_oranges(selected, O, S, R):
@@ -203,11 +187,12 @@ def count_cacti(selected, C, S, R):
 
 ##################### main ######################
 
-O = [2, 6, 11]      # orange tree position
-C = [1, 4, 8, 14]   # cactus position
-S = [3, 7, 12]      # sprinkler position
-R = [2, 2, 1]       # watering radius of each sprinkler
+O = [2, 6]          # orange tree position
+C = [1, 4, 8]       # cactus position
+S = [3, 5, 7]       # sprinkler position
+R = [2, 3, 2]       # watering radius of each sprinkler
 
+"""
 # print input
 print("Orange Trees:", O)
 print("Cacti:", C)
@@ -227,5 +212,7 @@ for i in range(len(S)):
 
 # check which orange trees and cacti each sprinkler waters => call check_coverage()
 check_coverage(O, C, S, R)
+"""
 
-generate_combinations(O, C, S, R)
+# prints the best possible solution
+best_cover(O, C, S, R)
