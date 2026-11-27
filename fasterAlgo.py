@@ -69,7 +69,7 @@ def check_sprinkler(selected, cactus_coverage):
     We will then check if these sprinklers can water all orange trees. This will help us
     find the smallest group of cacti needed to be watered. 
 
-    
+
     Parameters:
         selected: list of allowed cacti indices allowed to be watered
         cactus_coverage: list of cactus coverage for each sprinkler
@@ -96,6 +96,39 @@ def check_sprinkler(selected, cactus_coverage):
 
     return valid_sprinklers
 
+def check_oranges(valid_sprinklers, orange_coverage, O):
+    """
+    Check if the selected sprinkler covers all trees. 
+
+    This function cehcks whether every orange tree can be watered using the sprinklers
+    returend from check_sprinklers().
+
+    Instead of calculating the watering interval => we can use the orange covered that 
+    was already calculated.
+
+    Parameters:
+        valid_sprinklers: indices of sprinklers that can be used
+        orange_coverage: list of orange coverage for each sprinkler
+        O: list of orange tree positions
+
+    Returns: True if all orange trees can be watered, False otherwise   
+    """
+
+    # check each orange tree
+    for i in range(len(O)):
+        covered = False
+
+        # check each valid sprinkler to see if it covers the current orange tree
+        for sprinkler in valid_sprinklers:
+            if i in orange_coverage[sprinkler]:
+                covered = True
+                break
+
+        # return FAlse if an orange tree is not covered by any valid sprinkler
+        if not covered:
+            return False
+
+    return True
 
 ##################### main ######################
 
@@ -112,8 +145,8 @@ for i in range(len(S)):
     print("Orange indices:", orange_coverage[i])
     print("Cactus indices:", cactus_coverage[i])
 
-# test which sprinklers can be used
-selected = [0, 1]
+# test which sprinklers can be used (indices)
+selected = [0, 1, 2]
 
 valid_sprinklers = check_sprinkler(selected, cactus_coverage)
 
@@ -123,3 +156,8 @@ print("\nValid sprinkler indices:", valid_sprinklers)
 print("Valid sprinkler positions:")
 for i in valid_sprinklers:
     print(S[i])
+
+# check if the valid sprinklers cover all orange trees
+valid = check_oranges(valid_sprinklers, orange_coverage, O)
+
+print("\nAll orange trees watered:", valid)
