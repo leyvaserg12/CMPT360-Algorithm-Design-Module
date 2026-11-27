@@ -55,12 +55,13 @@ def check_coverage(O, C, S, R):
         else:
             print("Cacti watered: None")
 
-def generate_combinations(O, S, R):
+def generate_combinations(O, C, S, R):
     """
     Generate all sprinkler combinations and check their validity.
 
     Parameters:
         O: List of orange tree positions.
+        C: List of cacti positions.
         S: List of sprinkler positions.
         R: List of sprinkler radii.
 
@@ -79,6 +80,10 @@ def generate_combinations(O, S, R):
             # Check if all orange trees are watered
             valid = check_oranges(selected, O, S, R)
 
+            # count cacti if the combinaation is valid
+            if valid:
+                cacti_count = count_cacti(selected, C, S, R)
+
             # Get the positions of selected sprinklers
             positions = []
 
@@ -91,8 +96,9 @@ def generate_combinations(O, S, R):
             else:
                 print("Sprinklers: None", end=" ")
 
+            # check if valid or not => if valid display the cactus water count
             if valid:
-                print("- Valid")
+                print(f"- Valid | Cacti watered:", cacti_count)
             else:
                 print("- Invalid")
 
@@ -131,6 +137,43 @@ def check_oranges(selected, O, S, R):
 
     return True
 
+def count_cacti(selected, C, S, R):
+    """
+    Count the number of cacti that were watered by the selected sprinklers.
+
+
+    Parameters:
+        selected: selected sprinkers
+        C: list of positions of cacti
+        S: list of positions of sprinklers
+        R: list of watering radius of each sprinkler
+
+    Return: number of cacti that are watered by the selected sprinklers.
+    """
+
+    count = 0
+
+    # check each cactus
+
+    for cactus in C:
+        watered = False
+
+        # check each selected sprinkler
+        for i in selected:
+
+            # sprinkler interval
+            left = S[i] - R[i]
+            right = S[i] + R[i]
+
+            # check if cactus is within the watering interval
+            if left <= cactus <= right:
+                watered = True
+                break
+
+        if watered:
+            count += 1
+
+    return count
 
 ##################### main ######################
 
@@ -159,4 +202,4 @@ for i in range(len(S)):
 # check which orange trees and cacti each sprinkler waters => call check_coverage()
 check_coverage(O, C, S, R)
 
-generate_combinations(O, S, R)
+generate_combinations(O, C, S, R)
