@@ -33,7 +33,24 @@ for i in range(len(S)):
     position = S[i]
     radius = R[i]
 
-
     # Display the interval
     print(f"Sprinkler {i + 1}: [{position - radius}, {position + radius}]")
 
+# check which orange trees and cacti each sprinkler waters
+for i in range(len(S)):
+    left = S[i] - R[i]
+    right = S[i] + R[i]
+
+    print("\nSprinkler", i + 1)
+
+    # Check orange trees
+    print("Orange trees watered:")
+    for orange in O:
+        if orange >= left and orange <= right:
+            print(orange)
+
+    # Check cacti
+    print("Cacti watered:")
+    for cactus in C:
+        if cactus >= left and cactus <= right:
+            print(cactus)
