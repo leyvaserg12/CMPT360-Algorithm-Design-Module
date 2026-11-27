@@ -58,6 +58,45 @@ def get_coverage(O, C, S, R):
 
     return orange_coverage, cactus_coverage
 
+def check_sprinkler(selected, cactus_coverage):
+    """
+    Check which sprinkler can be used based on the cacti we have selected to allow water.
+
+    Instead of checking every combination of sprinklers (like in our baseline), we check
+    different combinations of cacti. This function finds which sprinklers can be turned on
+    without watering any cacti outside of our selected group. 
+
+    We will then check if these sprinklers can water all orange trees. This will help us
+    find the smallest group of cacti needed to be watered. 
+
+    
+    Parameters:
+        selected: list of allowed cacti indices allowed to be watered
+        cactus_coverage: list of cactus coverage for each sprinkler
+
+    Returns: list of sprinklers that can be used.
+    """
+
+    valid_sprinklers = []
+
+    # check each sprinkler
+    for i in range(len(cactus_coverage)):
+        valid = True
+
+        # check each cactus watered by the current sprinkler
+        for cactus in cactus_coverage[i]:
+
+            if cactus not in selected:
+                valid = False
+                break
+
+        # save sprinkler if it only waters selected cacti
+        if valid:
+            valid_sprinklers.append(i)
+
+    return valid_sprinklers
+
+
 ##################### main ######################
 
 O = [2, 6, 11]
@@ -72,3 +111,15 @@ for i in range(len(S)):
     print(f"\nSprinkler {i + 1}:")
     print("Orange indices:", orange_coverage[i])
     print("Cactus indices:", cactus_coverage[i])
+
+# test which sprinklers can be used
+selected = [0, 1]
+
+valid_sprinklers = check_sprinkler(selected, cactus_coverage)
+
+print("\nValid sprinkler indices:", valid_sprinklers)
+
+# display the actual sprinkler positions
+print("Valid sprinkler positions:")
+for i in valid_sprinklers:
+    print(S[i])
