@@ -14,32 +14,6 @@ Student Number: 11317827
 
 from itertools import combinations
 
-def generate_combinations(S):
-    """
-    Generate all possible combination of sprinklers.
-
-    
-    Parameters:
-        S : list of positions of sprinklers
-
-    Returns: None. Prints every possible combination of sprinklers.
-    """
-
-    print("\nPossible combinations of sprinklers:")
-
-    # loop through all sprinklers to get all possible combination
-    for size in range(len(S) + 1):
-
-        # generate all combinations of the current size
-        for selected in combinations(S, size):
-            if selected:
-                print("Sprinkers:", *selected)
-
-            else:
-                print("Sprinkers: None")
-
-
-
 def check_coverage(O, C, S, R):
     """
     Check which orage trees and cacti are watered by each sprinkler.
@@ -81,8 +55,85 @@ def check_coverage(O, C, S, R):
         else:
             print("Cacti watered: None")
 
+def generate_combinations(O, S, R):
+    """
+    Generate all sprinkler combinations and check their validity.
 
-# variables
+    Parameters:
+        O: List of orange tree positions.
+        S: List of sprinkler positions.
+        R: List of sprinkler radii.
+
+    Return:
+        None. Prints each combination and whether it is valid.
+    """
+
+    print("\nPossible combinations of sprinklers:")
+
+    # Loop through all possible combination sizes
+    for size in range(len(S) + 1):
+
+        # Generate combinations using sprinkler indices
+        for selected in combinations(range(len(S)), size):
+
+            # Check if all orange trees are watered
+            valid = check_oranges(selected, O, S, R)
+
+            # Get the positions of selected sprinklers
+            positions = []
+
+            for i in selected:
+                positions.append(S[i])
+
+            # Display the combination and its validity
+            if positions:
+                print("Sprinklers:", *positions, end=" ")
+            else:
+                print("Sprinklers: None", end=" ")
+
+            if valid:
+                print("- Valid")
+            else:
+                print("- Invalid")
+
+def check_oranges(selected, O, S, R):
+    """
+    Check if a combination of sprinklers covers all orange trees.
+
+    Parameters:
+        selected: selected sprinkers
+        O: list of positions of orange trees
+        S: list of positions of sprinklers
+        R: list of watering radius of each sprinkler
+
+    Return: true if ALL orange trees are covered by the selected sprinklers, false otherwise.
+    """
+
+    # check each orange tree
+    for orange in O:
+        watered = False
+
+        # check each selected sprinkler
+        for i in selected:
+
+            # sprinkler interval
+            left = S[i] - R[i]
+            right = S[i] + R[i]
+            
+            # check if orange is within the watering interval
+            if left <= orange <= right:
+                watered = True
+                break
+
+        # if orange tree is not watered, the combination is invalid
+        if not watered:
+            return False
+
+    return True
+
+
+##################### main ######################
+
 O = [2, 6, 11]      # orange tree position
 C = [1, 4, 8, 14]   # cactus position
 S = [3, 7, 12]      # sprinkler position
@@ -108,4 +159,4 @@ for i in range(len(S)):
 # check which orange trees and cacti each sprinkler waters => call check_coverage()
 check_coverage(O, C, S, R)
 
-generate_combinations(S)
+generate_combinations(O, S, R)
