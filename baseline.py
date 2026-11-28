@@ -175,39 +175,41 @@ def count_cacti(selected, C, S, R):
 
 ##################### main ######################
 
-print("Cover Algorithm (Baseline):\n")
+if __name__ == "__main__":
 
-O = [2, 6, 11]
-C = [1, 4, 8, 14]
-S = [3, 7, 12]
-R = [2, 2, 1]
+    print("Cover Algorithm (Baseline):\n")
 
-result = best_cover(O, C, S, R)
+    O = [2, 6, 11]
+    C = [1, 4, 8, 14]
+    S = [3, 7, 12]
+    R = [2, 2, 1]
 
-# print input
-print("Input:")
-print("O:", O)
-print("C:", C)
-print("S:", S)
-print("R:", R)
+    result = best_cover(O, C, S, R)
 
-# print result
-print("\nResult:")
+    # print input
+    print("Input:")
+    print("O:", O)
+    print("C:", C)
+    print("S:", S)
+    print("R:", R)
 
-# check if result is valid
-if result is not None:
-    # ie. result[0] = selected, result[1] = min_cacti
-    selected, min_cacti = result
+    # print result
+    print("\nResult:")
 
-    # get the actual sprinkler positions
-    positions = []
+    # check if result is valid
+    if result is not None:
+        # ie. result[0] = selected, result[1] = min_cacti
+        selected, min_cacti = result
 
-    for i in selected:
-        positions.append(S[i])
+        # get the actual sprinkler positions
+        positions = []
 
-    print("Best Sprinkler Combination:")
-    print("Sprinklers:", *positions)
-    print("Minimum cactus count:", min_cacti)
+        for i in selected:
+            positions.append(S[i])
 
-else:
-    print("No valid sprinkler combination found.")
+        print("Best Sprinkler Combination:")
+        print("Sprinklers:", *positions)
+        print("Minimum cactus count:", min_cacti)
+
+    else:
+        print("No valid sprinkler combination found.")
