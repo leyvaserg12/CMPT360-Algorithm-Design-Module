@@ -67,8 +67,8 @@ def best_cover(O, C, S, R):
         S: List of sprinkler positions.
         R: List of sprinkler radii.
 
-    Return:
-        None. Prints the best sprinkler combination and cactus count.
+    Return: Tuple containing the selected sprinkler indices and the minimum number of cacti watered. 
+            Return None if no valid combination is found.
     """
 
     best_combination = None
@@ -92,24 +92,12 @@ def best_cover(O, C, S, R):
                     min_cacti = cacti_count
                     best_combination = selected
 
-    # Display only the best combination
-    print("\nBest sprinkler combination:")
-
+    # return the best combination and cactus count
     if best_combination is not None:
-        best_positions = []
+        return best_combination, min_cacti
 
-        for i in best_combination:
-            best_positions.append(S[i])
-
-        if best_positions:
-            print("Sprinklers:", *best_positions)
-        else:
-            print("Sprinklers: None")
-
-        print("Minimum cacti watered:", min_cacti)
-
-    else:
-        print("No valid combination found.")
+    # otherwise no valid combination found
+    return None
 
 
 def check_oranges(selected, O, S, R):
@@ -187,32 +175,39 @@ def count_cacti(selected, C, S, R):
 
 ##################### main ######################
 
-O = [2, 6]          # orange tree position
-C = [1, 4, 8]       # cactus position
-S = [3, 5, 7]       # sprinkler position
-R = [2, 3, 2]       # watering radius of each sprinkler
+print("Cover Algorithm (Baseline):\n")
 
-"""
+O = [2, 6, 11]
+C = [1, 4, 8, 14]
+S = [3, 7, 12]
+R = [2, 2, 1]
+
+result = best_cover(O, C, S, R)
+
 # print input
-print("Orange Trees:", O)
-print("Cacti:", C)
-print("Sprinklers:", S)
-print("Radii:", R)
+print("Input:")
+print("O:", O)
+print("C:", C)
+print("S:", S)
+print("R:", R)
 
-# calcuate the watering intveral for each sprinkler
-print("\nSprinkler Coveage:")
+# print result
+print("\nResult:")
 
-for i in range(len(S)):
-    # get the position and radius of the current sprinkler
-    position = S[i]
-    radius = R[i]
+# check if result is valid
+if result is not None:
+    # ie. result[0] = selected, result[1] = min_cacti
+    selected, min_cacti = result
 
-    # Display the interval
-    print(f"Sprinkler {i + 1}: [{position - radius}, {position + radius}]")
+    # get the actual sprinkler positions
+    positions = []
 
-# check which orange trees and cacti each sprinkler waters => call check_coverage()
-check_coverage(O, C, S, R)
-"""
+    for i in selected:
+        positions.append(S[i])
 
-# prints the best possible solution
-best_cover(O, C, S, R)
+    print("Best Sprinkler Combination:")
+    print("Sprinklers:", *positions)
+    print("Minimum cactus count:", min_cacti)
+
+else:
+    print("No valid sprinkler combination found.")

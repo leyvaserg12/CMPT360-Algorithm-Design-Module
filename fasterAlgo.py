@@ -175,7 +175,7 @@ def best_cover(O, C, S, R):
     return None
 
 ##################### main ######################
-print("Cover Algorithm:\n")
+print("Cover Algorithm (FasterAlgo):\n")
 
 O = [2, 6, 11]
 C = [1, 4, 8, 14]
