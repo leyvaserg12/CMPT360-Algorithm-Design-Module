@@ -16,6 +16,8 @@ NSID: djk832
 Student Number: 11317827
 """
 
+from itertools import combinations
+
 def get_coverage(O, C, S, R):
     """
     Get the orange tree and cacti covered by each sprinkler.
@@ -130,7 +132,63 @@ def check_oranges(valid_sprinklers, orange_coverage, O):
 
     return True
 
+def best_cover(O, C, S, R):
+    """
+    Find the best sprinkler combination by checking cactus combinations.
+
+    Instead of checking every sprinkler combination (like our baseline), we will check groups
+    of cacti, starting with the smallest group.
+
+    For each group we find which sprinklers can be used and check if they can water every orange
+    tree. 
+
+    Parameters:
+        O: list of orange tree positions
+        C: list of cactus positions
+        S: list of sprinkler positions
+        R: list of sprinkler ranges
+
+    Returns: None Prints the best sprinkler combination and cactus count.
+    """
+
+    # calculate the coverage for each sprinkler
+    orange_coverage, cactus_coverage = get_coverage(O, C, S, R)
+
+    # check cactus combinations from smallest to largest
+    for size in range(len(C) + 1):
+
+        for selected in combinations(range(len(C)), size):
+
+            # find which sprinkler can be used
+            valid_sprinklers = check_sprinkler(selected, cactus_coverage)
+
+            # check if the sprinklers cover all orange trees
+            valid = check_oranges(valid_sprinklers, orange_coverage, O)
+
+            if valid:
+                # get the actual spinkler positions
+                positions = []
+
+                for i in valid_sprinklers:
+                    positions.append(S[i])
+
+                print("\nBest Sprinkler Combination:")
+
+                if positions:
+                    print("Sprinklers:", *positions)
+
+                else:
+                    print("Sprinklers: None")
+
+                print("Minimum cactus count:", size)
+
+                return
+
+    # if no valid combination is found
+    print("No valid sprinkler combination found.")
+
 ##################### main ######################
+"""
 
 O = [2, 6, 11]
 C = [1, 4, 8, 14]
@@ -161,3 +219,46 @@ for i in valid_sprinklers:
 valid = check_oranges(valid_sprinklers, orange_coverage, O)
 
 print("\nAll orange trees watered:", valid)
+"""
+
+# tesing best cover function to find the best cover 
+# test 1: 
+print("Test 1:")
+
+O = [2, 6, 11]
+C = [1, 4, 8, 14]
+S = [3, 7, 12]
+R = [2, 2, 1]
+
+best_cover(O, C, S, R)
+
+# test 2:
+print("\nTest 2:")
+
+O = [2, 6]
+C = [1, 4, 8]
+S = [3, 5, 7]
+R = [2, 3, 2]
+
+best_cover(O, C, S, R)
+
+# Test 3: 
+print("\nTest 3:")
+
+O = [2, 8]
+C = [5, 12]
+S = [2, 8]
+R = [1, 1]
+
+best_cover(O, C, S, R)
+
+# test 4:
+
+print("\nTest 4:")
+
+O = [2]
+C = [1, 4]
+S = []
+R = []
+
+best_cover(O, C, S, R)
