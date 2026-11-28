@@ -119,3 +119,58 @@ for size in sizes:
         same_result = True
 
     print(size, "|", round(baseline_time, 4), "|",round(optimized_time, 4), "|", same_result)
+
+
+
+# test different numbers of cacti
+
+print("\n3. Increase Cactus Count:")
+print("Cacti | Baseline (ms) | Optimized (ms) | Same result")
+# keep the same sprinklers and orange trees
+O = [2, 6, 11]
+S = [3, 7, 12]
+R = [2, 2, 1]
+
+sizes = [5, 10, 15, 20]
+repeats = 3
+
+for size in sizes:
+
+    C = []
+
+    # generate cactus positions
+    for i in range(size):
+        C.append(i + 1)
+
+    baseline_time = 0
+    optimized_time = 0
+
+    # repeat each test 3 times
+    for i in range(repeats):
+
+        # run baseline
+        start = time.perf_counter()
+        baseline_result = baseline_best_cover(O, C, S, R)
+        baseline_time += time.perf_counter() - start
+
+        # run optimized
+        start = time.perf_counter()
+        optimized_result = faster_best_cover(O, C, S, R)
+        optimized_time += time.perf_counter() - start
+
+    # calculate average time in milliseconds
+    baseline_time = baseline_time / repeats * 1000
+    optimized_time = optimized_time / repeats * 1000
+
+    # check if both algorithms return the same answer
+    same_result = False
+
+    if baseline_result is not None and optimized_result is not None:
+        if baseline_result[1] == optimized_result[1]:
+            same_result = True
+
+    elif baseline_result is None and optimized_result is None:
+        same_result = True
+
+    # display results
+    print(size, "|", round(baseline_time, 4), "|", round(optimized_time, 4), "|", same_result)
