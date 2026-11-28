@@ -148,7 +148,8 @@ def best_cover(O, C, S, R):
         S: list of sprinkler positions
         R: list of sprinkler ranges
 
-    Returns: None Prints the best sprinkler combination and cactus count.
+    Returns: tuple containing the selected sprinkler indices and the minimum number of cacti watered.
+            Return None if no solution is found.
     """
 
     # calculate the coverage for each sprinkler
@@ -166,60 +167,17 @@ def best_cover(O, C, S, R):
             valid = check_oranges(valid_sprinklers, orange_coverage, O)
 
             if valid:
-                # get the actual spinkler positions
-                positions = []
 
-                for i in valid_sprinklers:
-                    positions.append(S[i])
-
-                print("\nBest Sprinkler Combination:")
-
-                if positions:
-                    print("Sprinklers:", *positions)
-
-                else:
-                    print("Sprinklers: None")
-
-                print("Minimum cactus count:", size)
-
-                return
-
+                # return the optimal solution
+                return valid_sprinklers, size
+               
     # if no valid combination is found
-    print("No valid sprinkler combination found.")
+    return None
 
 ##################### main ######################
+
 """
-
-O = [2, 6, 11]
-C = [1, 4, 8, 14]
-S = [3, 7, 12]
-R = [2, 2, 1]
-
-orange_coverage, cactus_coverage = get_coverage(O, C, S, R)
-
-# find the coverage for each sprinkler
-for i in range(len(S)):
-    print(f"\nSprinkler {i + 1}:")
-    print("Orange indices:", orange_coverage[i])
-    print("Cactus indices:", cactus_coverage[i])
-
-# test which sprinklers can be used (indices)
-selected = [0, 1, 2]
-
-valid_sprinklers = check_sprinkler(selected, cactus_coverage)
-
-print("\nValid sprinkler indices:", valid_sprinklers)
-
-# display the actual sprinkler positions
-print("Valid sprinkler positions:")
-for i in valid_sprinklers:
-    print(S[i])
-
-# check if the valid sprinklers cover all orange trees
-valid = check_oranges(valid_sprinklers, orange_coverage, O)
-
-print("\nAll orange trees watered:", valid)
-"""
+Testing: 
 
 # tesing best cover function to find the best cover 
 # test 1: 
@@ -262,3 +220,5 @@ S = []
 R = []
 
 best_cover(O, C, S, R)
+"""
+
