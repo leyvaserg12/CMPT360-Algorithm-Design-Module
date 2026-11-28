@@ -1,191 +1,543 @@
 
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{microtype}
+\setlength{\columnsep}{0.24in}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\title{The Cover Problem: Algorithm Design and Analysis}
+\author{Serg Xavier Leyva}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We consider a line of orange trees, cacti, and sprinklers. The goal is
+to water every orange tree while minimizing the number of distinct
+cacti watered. We compare two exact approaches to the Cover problem:
+a brute-force baseline that enumerates sprinkler subsets and an
+optimized method that enumerates cactus subsets. We explain why both
+methods return an optimal result, analyze their running times, and
+compare their performance as the sprinkler and cactus counts increase.
+\end{abstract}
+
+\section{Introduction and Problem Definition}
+
+The \emph{Cover} problem places orange trees, cacti, and sprinklers
+along a horizontal line.
+
+We use $O$ for the array of orange tree positions, $C$ for the array
+of cactus positions, and $S$ for the array of sprinkler positions.
+The array $R$ contains the watering radius of each sprinkler.
+
+Let $o$, $c$, and $s$ represent the number of orange trees, cacti,
+and sprinklers, respectively.
+
+For a sprinkler with index $i$, its position is $S[i]$, its radius
+is $R[i]$, and its watering interval $I_i$ is
+
+\begin{equation}
+I_i=[S[i]-R[i],\;S[i]+R[i]].
+\label{eq:interval}
+\end{equation}
+
+A point on either endpoint is covered.
+
+We must select a set $T$ of sprinkler indices, with
+$T\subseteq\{0,\ldots,s-1\}$, such that each orange tree belongs
+to at least one interval $I_i$ for some $i\in T$.
+
+Among these valid selections, the objective is to minimize the
+\emph{number of distinct cacti} inside the selected watering
+intervals, not the number of sprinklers selected.
+
+The assignment guarantees that turning on every sprinkler covers
+all orange trees, so a valid solution exists for every promised input.
+
+\section{Baseline Implementation}
+
+\subsection{Algorithm Overview}
+
+Our baseline uses \emph{exhaustive search}. It enumerates all
+$2^s$ subsets of sprinklers, checks whether each subset waters every
+orange tree, and counts the distinct cacti watered by each valid
+subset.
+
+It maintains the valid subset with the lowest cactus count.
+Exhaustive search is simple and exact, but becomes slow as the
+number of sprinklers grows.
+
+\subsection{Implementation Details}
+
+The Python implementation uses
+\texttt{itertools.combinations} to generate combinations of indices,
+starting with zero selected sprinklers and ending with all $s$.
+
+Indices are important because $S[i]$ and $R[i]$ refer to the same
+sprinkler.
+
+Three functions implement the search:
+
+\begin{enumerate}
+\item \texttt{covers\_all\_trees(selected, O, S, R)} scans orange trees.
+For each tree, it checks selected sprinkler intervals and returns
+\texttt{False} if no interval contains that tree.
+
+\item \texttt{count\_watered\_cacti(selected, C, S, R)} scans each cactus
+and counts it once if any selected sprinkler covers it. It stops
+checking that cactus after the first covering sprinkler, avoiding
+double-counting.
+
+\item \texttt{brute\_force\_cover(O, C, S, R)} enumerates every subset,
+discards invalid choices, and updates the saved answer only when
+the cactus count is smaller than the best count so far.
+\end{enumerate}
+
+The best count is initially infinity, ensuring that the first valid
+subset is accepted. A tie keeps the first minimum-cost subset found;
+any such subset is optimal for this objective.
+
+\subsection{Worked Example: Watering Intervals}
+
+For our test instance, let
+
+\[
+\begin{aligned}
+O&=[2,6,11], & C&=[1,4,8,14],\\
+S&=[3,7,12], & R&=[2,2,1].
+\end{aligned}
+\]
+
+The three sprinkler intervals are $[1,5]$, $[5,9]$, and $[11,13]$.
+Figure~\ref{fig:line} displays these ranges on a number line.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.44cm,y=0.64cm, font=\scriptsize]
+  \draw[very thick,blue!75!black] (1,2.35)--(5,2.35);
+  \fill[blue!75!black] (1,2.35) circle (1.7pt) (5,2.35) circle (1.7pt);
+  \node[above,blue!75!black] at (3,2.35) {$S_1=3,\ R_1=2$};
+
+  \draw[very thick,teal!80!black] (5,1.55)--(9,1.55);
+  \fill[teal!80!black] (5,1.55) circle (1.7pt) (9,1.55) circle (1.7pt);
+  \node[above,teal!80!black] at (7,1.55) {$S_2=7,\ R_2=2$};
+
+  \draw[very thick,violet] (11,0.75)--(13,0.75);
+  \fill[violet] (11,0.75) circle (1.7pt) (13,0.75) circle (1.7pt);
+  \node[above,violet] at (12,0.75) {$S_3=12$};
+
+  \draw[->] (0,0)--(15.2,0);
+
+  \foreach \x in {0,...,14} {
+    \draw (\x,0.09)--(\x,-0.09);
+    \node[below] at (\x,-0.10) {\tiny \x};
+  }
+
+  \foreach \x in {2,6,11}
+    \fill[orange!85!black] (\x,0.19) circle (2.7pt);
+
+  \foreach \x in {1,4,8,14}
+    \fill[green!50!black] (\x,-0.46)--++(-0.13,-0.24)--++(0.26,0)--cycle;
+
+  \node[anchor=west] at (0,-1.21)
+    {\textcolor{orange!85!black}{$\bullet$} Orange tree};
+
+  \node[anchor=west] at (7,-1.21)
+    {\textcolor{green!50!black}{$\blacktriangle$} Cactus};
+\end{tikzpicture}
+
+\caption{Inclusive watering intervals for three sprinklers.
+Orange dots mark orange trees; green triangles mark cacti.
+This test case adds a cactus at position 1 to the assignment's
+illustrative data.}
+\label{fig:line}
+\end{figure}
+
+The first sprinkler covers the orange tree at 2 and cacti at 1 and 4;
+sprinkler 2 covers the orange tree at 6 and cactus at 8; sprinkler 3
+covers the orange tree at 11 and no cacti.
+
+Thus all three sprinklers are needed to cover all three orange trees.
+Together they water three of the four cacti; the cactus at 14
+remains dry.
+
+The baseline returns $T=\{0,1,2\}$, corresponding to sprinkler
+positions $3$, $7$, and $12$, with objective value $3$.
+
+\subsection{Correctness Argument}
+
+We show that the algorithm returns a valid subset minimizing the
+number of watered cacti.
+
+\textbf{Lemma 1 (Validity).}
+Every subset accepted by \texttt{covers\_all\_trees} covers all
+orange trees.
+
+\emph{Proof.}
+The function examines each orange tree and searches the selected
+sprinkler intervals for one containing its position. If it fails
+for any tree, it rejects the subset.
+
+Hence an accepted subset covers every orange tree.
+\hfill$\square$
+
+\textbf{Lemma 2 (Accurate cost).}
+For any selected subset, \texttt{count\_watered\_cacti} returns the
+number of distinct cacti watered.
+
+\emph{Proof.}
+Each cactus is examined once. It increases the count exactly when
+at least one selected interval contains its position; checking
+stops after the first such interval.
+
+Thus overlapping sprinklers cannot cause a cactus to be counted
+twice.
+\hfill$\square$
+
+\textbf{Theorem (Optimality).}
+The baseline returns a subset with the minimum cactus count among
+all subsets covering every orange tree.
+
+\emph{Proof.}
+Every subset of the $s$ sprinkler indices is generated, so every
+feasible solution is examined.
+
+By Lemma 1, only feasible subsets compete for the best solution;
+by Lemma 2, each candidate's cost is correct.
+
+The algorithm replaces its saved solution whenever it finds a
+strictly lower cost. At termination, no feasible subset has a
+lower cost than the saved solution.
+
+Therefore the result is optimal.
+\hfill$\square$
+
+\subsection{Time and Space Complexity}
+
+There are $2^s$ sprinkler subsets. In the worst case, for each
+subset, \texttt{covers\_all\_trees} compares up to $o$ trees with
+up to $s$ sprinklers, taking $O(os)$ time.
+
+For a valid subset, \texttt{count\_watered\_cacti} similarly takes
+$O(cs)$ time.
+
+Consequently, the worst-case time complexity is
+
+\begin{equation}
+O\!\left(2^s\,s(o+c)\right).
+\end{equation}
+
+The generator and saved answer hold at most $s$ sprinkler indices,
+so auxiliary space is $O(s)$, excluding the input arrays.
+
+The main limitation is the exponential factor $2^s$: doubling
+the number of sprinklers can increase the number of candidate
+subsets dramatically.
+
+This exact implementation will serve as a correctness benchmark
+for our subsequent faster algorithm.
+
 \section{Faster Algorithm}
 
 \subsection{Algorithm Overview}
 
-Our optimized algorithm takes a different approach from the
-baseline. Instead of generating every possible combination of
-sprinklers, we generate combinations of cacti that we are willing
-to water.
+Our optimized algorithm takes a different approach from the baseline.
+Instead of generating every possible combination of sprinklers, we
+generate combinations of cacti that we are willing to water.
 
-For each combination of cacti, we determine which sprinklers can
-be used without watering any cacti outside the selected group.
+For each cactus combination, we determine which sprinklers can be
+used without watering any cactus outside the selected group.
 We then check whether these sprinklers are enough to cover all
 orange trees.
 
-The algorithm starts by checking combinations with zero cacti,
-then one cactus, two cacti, and so on. Once a valid combination
-is found, the algorithm returns the selected sprinklers and
-the minimum cactus count.
+The algorithm examines cactus combinations starting with the empty
+set, then sets of size one, two, and so on.
 
-The main idea behind this approach is to reduce the number of
-combinations we need to check. Our baseline considers $2^s$
-sprinkler combinations, while the optimized algorithm considers
-at most $2^c$ cactus combinations.
+It stops at the first group that permits full orange coverage.
+Our baseline considers $2^s$ sprinkler subsets, while this algorithm
+considers at most $2^c$ cactus subsets.
 
 This can improve performance when there are fewer cacti than
-sprinklers. However, the algorithm is not always faster, since
-its running time still grows exponentially with the number
-of cacti.
+sprinklers, although it is not always faster.
 
 \subsection{Algorithm Implementation}
 
-The implementation uses the same four input arrays as the
-baseline: $O$, $C$, $S$, and $R$.
+The optimized algorithm uses the same four input arrays $O$, $C$,
+$S$, and $R$ as the baseline.
 
-Before checking cactus combinations, we first calculate which
-orange trees and cacti are watered by each sprinkler. This
-information is stored so that we do not need to calculate the
-watering intervals again for every combination.
+Before searching, it calculates which orange trees and cacti
+each sprinkler waters. We store this coverage information so
+that the watering intervals do not have to be recalculated
+for each cactus combination.
 
-The algorithm consists of four main functions:
+The algorithm uses four main functions:
 
 \begin{enumerate}
-    \item \texttt{get\_coverage()}: Calculates the orange trees
-    and cacti covered by each sprinkler. The function stores
-    their indices in separate coverage lists.
+\item \texttt{get\_coverage()}: Calculates the indices of orange
+trees and cacti covered by each sprinkler, and stores them in lists.
 
-    \item \texttt{check\_sprinkler()}: Checks which sprinklers
-    can be turned on based on the selected cactus combination.
-    A sprinkler is rejected if it waters any cactus outside
-    the selected group.
+\item \texttt{check\_sprinkler()}: Finds the sprinklers that only
+water cacti in the selected group. A sprinkler is rejected if it
+waters any cactus outside that group.
 
-    \item \texttt{check\_oranges()}: Checks whether the
-    remaining sprinklers can water every orange tree using
-    the coverage information calculated earlier.
+\item \texttt{check\_oranges()}: Checks whether all orange trees can
+be watered by the remaining sprinklers using the stored coverage.
 
-    \item \texttt{best\_cover()}: Generates cactus combinations
-    from smallest to largest and uses the previous functions
-    to find a valid solution with the minimum cactus count.
+\item \texttt{best\_cover()}: Generates cactus combinations in
+increasing order of size, checks whether each is feasible, and
+returns the first valid solution.
 \end{enumerate}
 
-For each cactus combination, we first identify all sprinklers
-that can be used. If these sprinklers cannot cover every orange
-tree, we reject the combination and move to the next one.
+For each cactus combination, we first identify all sprinklers that
+can be used.
 
-Otherwise, we have found a valid solution. Since the cactus
-combinations are checked in increasing order of size, we can
-stop once the first valid combination is found.
+If these sprinklers cannot cover every orange tree, we reject
+the combination.
+
+Otherwise, we have found a valid solution. Since the combinations
+are examined from smallest to largest, we can stop at the first
+valid group.
 
 \subsection{Worked Example}
 
-Consider the following input:
+Consider our original test input:
 
 \[
 \begin{aligned}
-O &= [2,6,11],\\
-C &= [1,4,8,14],\\
-S &= [3,7,12],\\
-R &= [2,2,1].
+O&=[2,6,11], & C&=[1,4,8,14],\\
+S&=[3,7,12], & R&=[2,2,1].
 \end{aligned}
 \]
 
-The first sprinkler covers the interval $[1,5]$, the second
-covers $[5,9]$, and the third covers $[11,13]$.
+The sprinkler intervals are $[1,5]$, $[5,9]$, and $[11,13]$.
 
-Suppose we allow only the cacti at positions 1 and 4 to
-receive water.
+Suppose we allow only the cacti at positions 1 and 4 to receive water.
+Sprinklers at positions 3 and 12 can be used because they do not water
+any cactus outside this group.
 
-The sprinklers at positions 3 and 12 can be used because
-they do not water any cacti outside the selected group.
-However, the sprinkler at position 7 cannot be used because
-it also waters the cactus at position 8.
+Sprinkler 7 is rejected because it waters the cactus at position 8.
+However, sprinklers 3 and 12 cannot cover the orange tree at
+position 6, so this cactus group is not enough.
 
-Although these two sprinklers are allowed, they cannot
-cover the orange tree at position 6. Therefore, this
-combination of cacti is not sufficient.
+The search continues until allowing positions 1, 4, and 8 makes
+all three sprinklers usable.
 
-The algorithm continues checking other cactus combinations
-until it finds that allowing cacti at positions 1, 4, and 8
-makes it possible to water all orange trees.
-
-At this point, all three sprinklers can be used, covering
-the orange trees at positions 2, 6, and 11.
-
-The algorithm returns sprinklers at positions 3, 7, and 12,
-with a minimum cactus count of 3.
+All orange trees are covered and the minimum cactus count is 3.
 
 \subsection{Correctness Proof}
 
-We prove that the optimized algorithm finds a sprinkler
-combination that covers every orange tree while minimizing
+We show that the algorithm covers all orange trees while minimizing
 the number of distinct cacti watered.
 
-First, the algorithm generates all possible cactus combinations
-in increasing order of size.
+For a selected cactus group $A$, \texttt{check\_sprinkler()} finds
+all sprinklers whose watered cacti are contained in $A$.
 
-For each combination, \texttt{check\_sprinkler()} identifies
-all sprinklers that do not water any cacti outside the
-selected group.
+Any sprinkler solution that waters no cactus outside $A$ must use
+only these sprinklers.
 
-If these sprinklers cannot cover all orange trees, then
-removing any of them cannot improve orange coverage.
-Therefore, no subset of these sprinklers can provide a
-valid solution for the current cactus combination.
+If they cannot cover all orange trees together, then no subset
+of them can cover all oranges. We can therefore reject $A$.
 
-If all orange trees can be covered, the algorithm has
-found a valid solution that waters only cacti within
-the selected group.
+If these sprinklers do cover all orange trees, turning them on
+is a valid solution that waters only cacti in $A$.
 
-Since combinations are examined from smallest to largest,
-any cactus combination with fewer elements has already
-been checked and rejected.
+The algorithm checks all cactus groups in increasing order of size,
+so when it first finds a feasible group of size $k$, no group of
+fewer than $k$ cacti could support a solution.
 
-Therefore, the first valid combination provides a solution
-with the minimum possible cactus count. If fewer cacti
-could be watered, the algorithm would have found a valid
-combination of that smaller size earlier.
+The sprinkler selection must actually wet exactly $k$ cacti:
+otherwise its smaller set of watered cacti would also be feasible,
+contradicting the choice of $k$.
 
-Thus, the optimized algorithm is exact and returns an
-optimal solution.
+Therefore the algorithm returns an optimal solution.
 
 \subsection{Time and Space Complexity}
 
-Let $s$ represent the number of sprinklers, $o$ the
-number of orange trees, and $c$ the number of cacti.
+Precomputing the sprinkler coverage takes $O(s(o+c))$ time.
+There are at most $2^c$ cactus groups.
 
-The algorithm first calculates the coverage of each
-sprinkler. Each sprinkler is checked against every orange
-tree and cactus, requiring
+For each group, \texttt{check\_sprinkler()} may examine up to $c$
+cacti per sprinkler and perform a linear membership test in the
+selected group, taking $O(sc^2)$ time.
 
-\[
-O(s(o+c))
-\]
+Similarly, \texttt{check\_oranges()} checks up to $o$ oranges against
+as many as $s$ sprinkler coverage lists; list membership may take
+$O(o)$ time, for $O(so^2)$ time per group.
 
-time.
-
-Next, the algorithm generates at most $2^c$ possible
-cactus combinations.
-
-For each combination, \texttt{check\_sprinkler()} checks
-the cacti watered by each sprinkler. Since the selected
-combination and coverage information are stored as Python
-lists, membership checks may require scanning the list.
-This takes at most $O(sc^2)$ time.
-
-Similarly, \texttt{check\_oranges()} checks whether every
-orange tree is covered by the valid sprinklers.
-Because membership checks are performed on lists,
-this requires at most $O(so^2)$ time.
-
-Therefore, the overall worst-case time complexity is
+The resulting worst-case time bound is
 
 \[
-O\left(s(o+c)+2^c s(c^2+o^2)\right).
+O\!\left(s(o+c)+2^c s(c^2+o^2)\right).
 \]
 
-The algorithm also stores the coverage of every sprinkler.
-In the worst case, this requires $O(s(o+c))$ additional
-space, along with the current cactus combination and
-list of valid sprinklers.
+The stored coverage lists require $O(s(o+c))$ auxiliary space
+in the worst case, together with the current selected group
+and sprinkler indices.
 
-The main advantage of this approach is that the number
-of combinations depends on the number of cacti rather
-than the number of sprinklers.
+The exponential term now depends on the number of cacti instead
+of sprinklers.
 
-When there are relatively few cacti, the algorithm can
-be significantly faster than our baseline. However,
-when the cactus count becomes large, the number of
-combinations increases exponentially, making the
-algorithm less efficient.
+When there are few cacti this can be a major improvement, but
+large cactus counts can make it slower than the baseline.
 
+\section{Experimental Evaluation}
+
+\subsection{Experimental Setup}
+
+To evaluate the performance of our algorithms, we compared the
+baseline and optimized implementations using the same input instances.
+
+Both algorithms were implemented in Python, and their execution
+times were measured using \texttt{time.perf\_counter()}.
+
+Each test was repeated three times, and the average execution time
+was recorded in milliseconds.
+
+We also compared the minimum cactus count returned by both
+algorithms to verify that their results matched.
+
+We performed two experiments. In the first, we increased the
+number of sprinklers while keeping the orange trees and cacti fixed.
+
+In the second, we increased the number of cacti while keeping
+the sprinklers and orange trees fixed.
+
+\subsection{Increasing Sprinkler Count}
+
+For our first experiment, we used the original orange tree
+and cactus positions:
+
+\[
+O=[2,6,11], \quad C=[1,4,8,14].
+\]
+
+We started with the original three sprinklers and added more
+sprinklers at different positions.
+
+The number of sprinklers was increased to 5, 10, 15, and 20.
+
+The original sprinklers were kept in every test to ensure that
+all orange trees could still be covered.
+
+\begin{table}[t]
+\centering
+\caption{Execution time with increasing sprinkler counts.}
+\label{tab:sprinklers}
+\small
+\begin{tabular}{r|r|r}
+\hline
+Sprinklers & Baseline (ms) & Optimized (ms) \\
+\hline
+5  & 0.0470 & 0.0357 \\
+10 & 1.1347 & 0.0385 \\
+15 & 43.8092 & 0.0653 \\
+20 & 2051.2626 & 0.0938 \\
+\hline
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:sprinklers}, the baseline becomes
+significantly slower as the number of sprinklers increases.
+
+With 20 sprinklers, the baseline required approximately
+2051 milliseconds, while the optimized algorithm required
+only 0.094 milliseconds.
+
+This difference occurs because the baseline checks every possible
+sprinkler combination.
+
+As the number of sprinklers increases, the number of combinations
+grows exponentially.
+
+Our optimized algorithm instead checks cactus combinations.
+
+Since the number of cacti remains fixed at four, the number
+of cactus combinations does not increase in this experiment.
+
+\subsection{Increasing Cactus Count}
+
+For our second experiment, we kept the original three sprinklers
+and orange tree positions fixed.
+
+We generated cactus positions from 1 to $c$, where $c$ was
+increased to 5, 10, 15, and 20.
+
+This experiment allows us to observe how the number of cacti
+affects both algorithms.
+
+\begin{table}[t]
+\centering
+\caption{Execution time with increasing cactus counts.}
+\label{tab:cacti}
+\small
+\begin{tabular}{r|r|r}
+\hline
+Cacti & Baseline (ms) & Optimized (ms) \\
+\hline
+5  & 0.0229 & 0.0718 \\
+10 & 0.0269 & 1.7093 \\
+15 & 0.0301 & 45.2175 \\
+20 & 0.0412 & 1067.5830 \\
+\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:cacti} shows the opposite trend.
+
+The baseline remains relatively fast because the number
+of sprinklers stays fixed at three.
+
+Therefore, it only needs to check $2^3=8$ sprinkler combinations.
+
+However, the optimized algorithm becomes much slower as the
+number of cacti increases.
+
+At 20 cacti, the optimized algorithm required approximately
+1068 milliseconds, while the baseline required only
+0.041 milliseconds.
+
+This is because the optimized approach generates combinations
+of cacti, which also grow exponentially with the cactus count.
+
+\subsection{Discussion}
+
+Our experiments show that both algorithms return the same
+minimum cactus count across all tested inputs.
+
+However, their performance depends on the number of
+sprinklers and cacti.
+
+When there are many sprinklers but relatively few cacti,
+our optimized algorithm performs significantly better
+than the baseline.
+
+When there are fewer sprinklers but many cacti,
+the baseline performs better.
+
+The largest instances tested contained 20 sprinklers
+or 20 cacti.
+
+Both algorithms completed these tests, although their running
+times increased significantly in the cases where the searched
+dimension was larger.
+
+These experiments use controlled input configurations rather
+than randomly generated instances.
+
+Some generated cacti are also outside all watering intervals,
+so the results may differ for other distributions.
+
+Since each test was repeated only three times, very small
+execution-time differences may also be affected by
+measurement noise.
+
+Overall, the results support our complexity analysis.
+
+Both algorithms are exact, but the number of combinations
+they examine depends on different input parameters.
+
+\end{document}
