@@ -78,8 +78,15 @@ for size in sizes:
 
     # generate different sprinkler positions
     for i in range(size):
-        S.append(i + 1)
-        R.append(2)
+       # start with the original sprinklers
+        S = [3, 7, 12]
+        R = [2, 2, 1]
+
+        # add more sprinklers for larger tests
+        for i in range(3, size):
+            S.append(2 * i + 3)
+            R.append(2)
+
 
     baseline_time = 0
     optimized_time = 0
