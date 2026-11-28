@@ -175,50 +175,41 @@ def best_cover(O, C, S, R):
     return None
 
 ##################### main ######################
-
-"""
-Testing: 
-
-# tesing best cover function to find the best cover 
-# test 1: 
-print("Test 1:")
+print("Cover Algorithm:\n")
 
 O = [2, 6, 11]
 C = [1, 4, 8, 14]
 S = [3, 7, 12]
 R = [2, 2, 1]
 
-best_cover(O, C, S, R)
+result = best_cover(O, C, S, R)
 
-# test 2:
-print("\nTest 2:")
+# print input
+print("Input:")
+print("O:", O)
+print("C:", C)
+print("S:", S)
+print("R:", R)
 
-O = [2, 6]
-C = [1, 4, 8]
-S = [3, 5, 7]
-R = [2, 3, 2]
+# print result
+print("\nResult:")
 
-best_cover(O, C, S, R)
+# check if result is valid
+if result is not None:
+    #ie. result[0] = selected, result[1] = min_cacti
+    selected, min_cacti = result
 
-# Test 3: 
-print("\nTest 3:")
+    # get the positions of the actual sprinkler positions
+    positions = []
 
-O = [2, 8]
-C = [5, 12]
-S = [2, 8]
-R = [1, 1]
+    for i in selected:
+        positions.append(S[i])
 
-best_cover(O, C, S, R)
+    print("Best Sprinkler Combination:")
+    print("Sprinklers:", *positions)
+    print("Minimum cactus count:", min_cacti)
 
-# test 4:
+else:
+    print("No valid sprinkler combination found.")
 
-print("\nTest 4:")
-
-O = [2]
-C = [1, 4]
-S = []
-R = []
-
-best_cover(O, C, S, R)
-"""
-
+    
